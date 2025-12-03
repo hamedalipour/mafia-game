@@ -1,0 +1,28 @@
+{
+  "name": "mafia-game",
+  "version": "1.0.0",
+  "description": "بازی مافیای آنلاین با قابلیت چت صوتی - Online multiplayer Mafia game with voice chat",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "mafia",
+    "game",
+    "websocket",
+    "multiplayer",
+    "webrtc",
+    "voice-chat",
+    "persian",
+    "فارسی"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}

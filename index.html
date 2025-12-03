@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی مافیا آنلاین | Online Mafia Game</title>
+    <meta name="description" content="بازی مافیا آنلاین - با دوستان خود به صورت زنده بازی کنید">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 بازی مافیا</h1>
+            <p class="subtitle">بازی استراتژیک آنلاین با دوستان</p>
+        </header>
+
+        <!-- Lobby Screen -->
+        <div id="lobbyScreen" class="screen active">
+            <div class="lobby-content">
+                <!-- Create Room -->
+                <div class="glass-panel">
+                    <h2 class="mb-2">🎮 ساخت اتاق جدید</h2>
+                    <div class="form-group">
+                        <label for="createRoomName">نام اتاق</label>
+                        <input type="text" id="createRoomName" placeholder="مثلاً: اتاق شماره ۱">
+                    </div>
+                    <div class="form-group">
+                        <label for="createPlayerName">نام شما</label>
+                        <input type="text" id="createPlayerName" placeholder="نام خود را وارد کنید">
+                    </div>
+                    <button class="btn btn-primary" onclick="createRoom()">ساخت اتاق</button>
+                </div>
+
+                <!-- Join Room -->
+                <div class="glass-panel">
+                    <h2 class="mb-2">🚪 پیوستن به اتاق</h2>
+                    <div class="form-group">
+                        <label for="joinRoomName">نام اتاق</label>
+                        <input type="text" id="joinRoomName" placeholder="نام اتاق مورد نظر">
+                    </div>
+                    <div class="form-group">
+                        <label for="joinPlayerName">نام شما</label>
+                        <input type="text" id="joinPlayerName" placeholder="نام خود را وارد کنید">
+                    </div>
+                    <button class="btn btn-primary mb-2" onclick="joinRoom()">پیوستن</button>
+
+                    <div class="mt-2">
+                        <h3 class="mb-1" style="font-size: 1rem; color: var(--text-secondary);">اتاق‌های فعال:</h3>
+                        <div id="availableRoomsList" class="room-list">
+                            <p class="text-muted" style="font-size: 0.9rem;">در حال جستجوی اتاق...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiting Room Screen -->
+        <div id="waitingScreen" class="screen">
+            <div class="glass-panel">
+                <h2 class="text-center mb-2">🎲 اتاق انتظار</h2>
+                <p class="text-center text-secondary mb-3">
+                    منتظر بازیکنان دیگر هستیم... (حداقل 4 نفر نیاز است)
+                </p>
+
+                <div class="mb-3">
+                    <h3 class="mb-1">بازیکنان:</h3>
+                    <div id="waitingPlayersList"></div>
+                </div>
+
+                <div class="text-center">
+                    <button class="btn btn-success" id="startGameBtn" onclick="startGame()" disabled>
+                        شروع بازی
+                    </button>
+                    <button class="btn btn-secondary mt-1" onclick="leaveRoom()">
+                        خروج از اتاق
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-layout">
+                <!-- Players Panel -->
+                <div class="glass-panel players-panel">
+                    <h3 class="mb-2">👥 بازیکنان</h3>
+                    <div id="playersList"></div>
+                </div>
+
+                <!-- Game Info Panel -->
+                <div class="glass-panel game-info">
+                    <!-- Phase Indicator -->
+                    <div class="phase-indicator" id="phaseIndicator">
+                        <h2 id="phaseName">روز</h2>
+                        <div class="timer" id="timer">--</div>
+                    </div>
+
+                    <!-- Turn Info -->
+                    <div class="turn-info">
+                        <div id="currentSpeaker">نوبت صحبت: --</div>
+                        <div style="display: flex; align-items: center;">
+                            <div id="turnTimer">--</div>
+                            <div id="micIcon">🔇</div>
+                        </div>
+                    </div>
+
+
+                    <!-- Skip Turn Button (only visible when it's your turn) -->
+                    <button class="btn btn-warning" id="skipTurnBtn" onclick="skipTurn()"
+                        style="display: none; margin-top: 10px;">
+                        ⏭️ پایان نوبت من
+                    </button>
+
+                    <!-- Role Card -->
+                    <div class="role-card" id="roleCard">
+                        <h3 id="roleName">نقش شما</h3>
+                        <p id="roleDescription">منتظر شروع بازی...</p>
+                    </div>
+
+                    <!-- Voting Area -->
+                    <div class="voting-area" id="votingArea">
+                        <h3 class="mb-2">🗳️ رأی دهی</h3>
+                        <p class="text-secondary mb-1" id="voteInstruction">یک بازیکن را برای اخراج انتخاب کنید</p>
+                        <div class="vote-buttons" id="voteButtons"></div>
+                        <button class="btn btn-primary mt-2" id="confirmVoteBtn" onclick="confirmVote()" disabled>
+                            تایید رأی
+                        </button>
+                    </div>
+
+                    <!-- Night Actions -->
+                    <div class="voting-area hidden" id="nightActions">
+                        <h3 class="mb-2" id="nightActionTitle">🌙 عملیات شبانه</h3>
+                        <p class="text-secondary mb-1" id="nightActionInstruction">یک بازیکن را انتخاب کنید</p>
+                        <div class="vote-buttons" id="nightActionButtons"></div>
+                        <button class="btn btn-primary mt-2" id="confirmActionBtn" onclick="confirmNightAction()"
+                            disabled>
+                            تایید
+                        </button>
+                    </div>
+
+                    <!-- Game Log -->
+                    <div class="game-log" id="gameLog">
+                        <div class="log-entry">بازی در حال شروع است...</div>
+                    </div>
+                </div>
+
+                <!-- Chat Panel -->
+                <div class="glass-panel chat-panel">
+                    <h3 class="mb-2">💬 چت</h3>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="پیام خود را بنویسید..."
+                            onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button class="btn btn-primary" onclick="sendMessage()">ارسال</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="gameOverScreen" class="screen">
+            <div class="glass-panel text-center">
+                <h2 class="mb-3" id="gameOverTitle">🎉 بازی تمام شد!</h2>
+                <div class="role-card mb-3">
+                    <h3 id="winnerText">برنده: شهروندان</h3>
+                    <p id="gameOverMessage">همه مافیاها شناسایی و اخراج شدند!</p>
+                </div>
+                <div class="mb-3">
+                    <h3 class="mb-2">🎭 نقش‌های بازیکنان:</h3>
+                    <div id="finalRoles"></div>
+                </div>
+                <button class="btn btn-primary" onclick="backToLobby()">بازگشت به لابی</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="client.js"></script>
+</body>
+
+</html>
